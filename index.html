@@ -1,0 +1,1813 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Tea Time – The Tea Corner</title>
+
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 2. Google Fonts: Inter (UI) & Playfair Display (Headings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- 3. Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- 4. QR Code Generator Library (Kept for fallback, though not used for static QR) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- 5. Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tea-brown': '#3E2C1C',
+                        'ginger-gold': '#C58B3B',
+                        'cream': '#FAF5EF',
+                        'leaf-green': '#2E7D32',
+                        'charcoal': '#222222',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 6. Custom Styles (including Print & Animations) -->
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF5EF; /* cream */
+            color: #222222; /* charcoal */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+            color: #3E2C1C; /* tea-brown */
+        }
+
+        /* Page Section Routing */
+        .page-section {
+            display: none; /* Hide all pages by default */
+        }
+        .page-section.active {
+            display: block; /* Show active page */
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Staggered animation for menu items */
+        .menu-item-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: staggerIn 0.5s ease-out forwards;
+        }
+
+        @keyframes staggerIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom button styles */
+        .btn {
+            @apply px-4 py-2 rounded-lg shadow-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+        }
+        .btn-primary {
+            @apply bg-ginger-gold text-white hover:bg-opacity-90 focus:ring-ginger-gold;
+        }
+        .btn-secondary {
+            @apply bg-tea-brown text-white hover:bg-opacity-90 focus:ring-tea-brown;
+        }
+        .btn-outline {
+            @apply bg-transparent border border-tea-brown text-tea-brown hover:bg-tea-brown hover:text-white focus:ring-tea-brown;
+        }
+        .btn-danger {
+            @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+        }
+        .btn-icon {
+            @apply p-2 rounded-full hover:bg-cream focus:ring-2 focus:ring-ginger-gold;
+        }
+
+        /* Active Nav Link */
+        .nav-link.active {
+            @apply text-ginger-gold font-bold border-b-2 border-ginger-gold;
+        }
+        .nav-link {
+            @apply text-tea-brown hover:text-ginger-gold transition-colors duration-200 pb-1;
+        }
+        
+        /* Menu Filter Chips */
+        .btn-filter-chip {
+            @apply px-4 py-1.5 rounded-full transition-all duration-200 cursor-pointer text-sm font-medium;
+        }
+        .btn-filter-chip.active {
+            @apply bg-tea-brown text-white shadow-md;
+        }
+        .btn-filter-chip:not(.active) {
+            @apply bg-white text-tea-brown/80 hover:bg-white/80 hover:shadow-sm;
+        }
+
+
+        /* Custom scrollbar for cart */
+        .cart-items-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .cart-items-list::-webkit-scrollbar-track {
+            background: #FAF5EF; /* cream */
+        }
+        .cart-items-list::-webkit-scrollbar-thumb {
+            background: #C58B3B; /* ginger-gold */
+            border-radius: 3px;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+        .toast {
+            @apply text-white px-6 py-3 rounded-full shadow-lg transition-all duration-300;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success { @apply bg-leaf-green; }
+        .toast.error { @apply bg-red-600; }
+        .toast.info { @apply bg-blue-500; }
+
+        /* Manage Menu Toggle Switch */
+        .toggle-switch {
+            @apply relative inline-flex items-center h-6 rounded-full w-11 cursor-pointer transition-colors;
+        }
+        .toggle-switch-input {
+            @apply sr-only;
+        }
+        .toggle-switch-label {
+            @apply absolute left-0 w-full h-full bg-gray-300 rounded-full transition-colors;
+        }
+        .toggle-switch-dot {
+            @apply absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow transition-transform;
+        }
+        .toggle-switch-input:checked + .toggle-switch-label {
+            @apply bg-leaf-green;
+        }
+        .toggle-switch-input:checked + .toggle-switch-label .toggle-switch-dot {
+            @apply transform translate-x-5;
+        }
+
+
+        /* Print Styles for Receipt */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-receipt-area, #print-receipt-area * {
+                visibility: visible;
+            }
+            #print-receipt-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 10px;
+                font-family: 'Courier New', Courier, monospace;
+                color: #000;
+            }
+            #print-receipt-area h2 {
+                font-family: 'Courier New', Courier, monospace;
+                color: #000;
+                font-size: 1.2rem;
+                text-align: center;
+                margin-bottom: 5px;
+            }
+            #print-receipt-area p {
+                font-size: 0.8rem;
+                margin: 2px 0;
+                text-align: center;
+            }
+            #print-receipt-area table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 10px;
+                font-size: 0.8rem;
+            }
+            #print-receipt-area th, #print-receipt-area td {
+                border-top: 1px dashed #000;
+                padding: 4px;
+                text-align: left;
+            }
+            #print-receipt-area th:last-child, #print-receipt-area td:last-child {
+                text-align: right;
+            }
+            #print-receipt-area tfoot td {
+                border-top: 1px solid #000;
+                font-weight: bold;
+            }
+            #print-receipt-area .footer {
+                margin-top: 15px;
+                text-align: center;
+                font-size: 0.8rem;
+            }
+            @page {
+                size: 80mm auto; /* Thermal printer paper size */
+                margin: 5mm;
+            }
+        }
+    </style>
+</head>
+<body class="bg-cream">
+
+    <!-- ===== HEADER / NAV ===== -->
+    <header class="sticky top-0 z-40 bg-cream/80 backdrop-blur-md shadow-sm">
+        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#home" class="text-2xl font-serif font-bold text-tea-brown flex items-center gap-2">
+                <i class="ph-fill ph-coffee text-ginger-gold"></i>
+                New Tea Time
+            </a>
+            
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#home" class="nav-link active" data-navlink="home">Home</a>
+                <a href="#menu" class="nav-link" data-navlink="menu">Menu</a>
+                <a href="#reports" class="nav-link" data-navlink="reports">Reports</a>
+                <a href="#manage" class="nav-link" data-navlink="manage">Manage Menu</a>
+            </div>
+
+            <!-- Cart Toggle Button -->
+            <button id="cart-toggle-btn" class="relative btn-icon text-tea-brown" aria-label="Toggle cart">
+                <i class="ph ph-shopping-cart text-2xl"></i>
+                <span id="cart-item-count-badge" class="absolute -top-1 -right-2 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+            </button>
+            
+            <!-- Mobile Nav Toggle -->
+            <button id="mobile-nav-toggle" class="md:hidden btn-icon text-tea-brown" aria-label="Toggle menu">
+                <i class="ph ph-list text-2xl"></i>
+            </button>
+        </nav>
+        
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-nav-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-cream shadow-md z-50">
+            <div class="flex flex-col p-4 space-y-2">
+                <a href="#home" class="nav-link active" data-navlink="home">Home</a>
+                <a href="#menu" class="nav-link" data-navlink="menu">Menu</a>
+                <a href="#reports" class="nav-link" data-navlink="reports">Reports</a>
+                <a href="#manage" class="nav-link" data-navlink="manage">Manage Menu</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="container mx-auto p-4 md:p-6 pb-24 md:pb-6">
+        
+        <!-- === HOME Section === -->
+        <section id="home" class="page-section active">
+            <div class="rounded-lg shadow-xl overflow-hidden relative min-h-[60vh] md:min-h-[70vh] flex items-center justify-center text-center p-6 bg-tea-brown">
+                <img src="https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
+                     alt="Cozy tea shop interior"
+                     class="absolute top-0 left-0 w-full h-full object-cover opacity-30"
+                     onerror="this.style.display='none'">
+                
+                <div class="relative z-10 text-white">
+                    <h1 class="text-5xl md:text-7xl font-serif text-white mb-4">
+                        Freshly brewed joy
+                        <span class="block text-ginger-gold mt-2">in every cup.</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-cream mb-8 max-w-2xl mx-auto">
+                        Welcome to New Tea Time, your neighborhood corner for the finest teas, coffees, and delightful snacks.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="#menu" class="btn btn-primary text-lg px-8 py-3">
+                            <i class="ph ph-caret-double-right mr-1"></i>
+                            Order Now
+                        </a>
+                        <a href="#reports" class="btn btn-outline text-white border-white hover:bg-white hover:text-tea-brown text-lg px-8 py-3">
+                            View Monthly Sales
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === MENU Section === -->
+        <section id="menu" class="page-section hidden">
+            <h2 class="text-4xl font-serif mb-6">Our Menu</h2>
+            <!-- Filters -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6 items-center">
+                <div class="relative flex-grow w-full sm:w-72">
+                    <input type="text" id="menu-search-input" placeholder="Search menu..." class="w-full px-4 py-3 pl-10 rounded-full border border-tea-brown/20 shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-ginger-gold">
+                    <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <div id="menu-category-filters" class="flex gap-2 flex-wrap">
+                    <button class="btn-filter-chip active" data-category="all">All</button>
+                    <button class="btn-filter-chip" data-category="Beverage">Beverages</button>
+                    <button class="btn-filter-chip" data-category="Snack">Snacks</button>
+                </div>
+            </div>
+            
+            <!-- Menu Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Menu items will be injected here by JS -->
+                <!-- Example Card Structure:
+                <div class="bg-white rounded-lg shadow-sm border border-transparent hover:border-ginger-gold/50 transition-all duration-300 transform hover:-translate-y-1 menu-item-card">
+                    <div class="p-5 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-serif font-bold text-tea-brown">Ginger Tea</h3>
+                            <p class="text-lg font-semibold text-ginger-gold mt-1">₹20</p>
+                        </div>
+                        <button class="btn btn-secondary rounded-full add-to-cart-btn p-3">
+                            <i class="ph ph-plus text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                -->
+            </div>
+            <div id="menu-empty-state" class="hidden text-center py-16">
+                <i class="ph ph-coffee text-8xl text-tea-brown/20"></i>
+                <p class="text-xl text-tea-brown/70 mt-4">No menu items found. Try a different search?</p>
+            </div>
+        </section>
+
+        <!-- === REPORTS Section === -->
+        <section id="reports" class="page-section hidden">
+            <h2 class="text-4xl font-serif mb-6">Sales Reports</h2>
+            
+            <!-- Filters & Actions -->
+            <div class="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-lg shadow-sm">
+                <div class="flex-grow">
+                    <label for="report-month" class="block text-sm font-medium text-gray-700">Month</label>
+                    <select id="report-month" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold sm:text-sm">
+                        <!-- Options filled by JS -->
+                    </select>
+                </div>
+                <div class="flex-grow">
+                    <label for="report-year" class="block text-sm font-medium text-gray-700">Year</label>
+                    <select id="report-year" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold sm:text-sm">
+                        <!-- Options filled by JS -->
+                    </select>
+                </div>
+                <div class="flex-grow sm:flex-grow-0 flex items-end gap-2">
+                    <button id="export-csv-btn" class="btn btn-secondary whitespace-nowrap">
+                        <i class="ph ph-download-simple mr-1"></i> Export CSV
+                    </button>
+                    <button id="reset-all-data-btn" class="btn btn-danger whitespace-nowrap">
+                        <i class="ph ph-trash mr-1"></i> Reset Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500 uppercase">Total Revenue</h4>
+                    <p id="report-total-revenue" class="text-3xl font-bold text-leaf-green mt-1">₹0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500 uppercase">Paid Orders</h4>
+                    <p id="report-total-orders" class="text-3xl font-bold text-tea-brown mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500 uppercase">Avg. Order Value</h4>
+                    <p id="report-avg-order-value" class="text-3xl font-bold text-ginger-gold mt-1">₹0</p>
+                </div>
+            </div>
+
+            <!-- Chart & Top Items -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2 bg-white p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-tea-brown mb-4">Revenue per Day</h3>
+                    <canvas id="sales-chart-canvas" class="w-full"></canvas>
+                    <div id="chart-empty-state" class="hidden text-center py-16">
+                        <i class="ph ph-chart-bar text-8xl text-tea-brown/20"></i>
+                        <p class="text-xl text-tea-brown/70 mt-4">No sales data for this period.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-tea-brown mb-4">Top 5 Items</h3>
+                    <ul id="report-top-items" class="space-y-2">
+                        <!-- Top items filled by JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="bg-white p-4 rounded-lg shadow-sm overflow-x-auto">
+                <h3 class="text-lg font-semibold text-tea-brown mb-4">All Orders (This Period)</h3>
+                <table id="report-orders-table" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- Table rows filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- === MANAGE MENU Section === -->
+        <section id="manage" class="page-section hidden">
+            <h2 class="text-4xl font-serif mb-6">Manage Menu</h2>
+            
+            <!-- Add/Edit Form -->
+            <form id="menu-item-form" class="bg-white p-6 rounded-lg shadow-md mb-8">
+                <h3 id="form-title" class="text-2xl font-serif mb-6">Add New Item</h3>
+                <input type="hidden" id="menu-item-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Column 1 -->
+                    <div class="space-y-4">
+                        <!-- Name -->
+                        <div>
+                            <label for="item-name" class="block text-sm font-medium text-gray-700">Name*</label>
+                            <input type="text" id="item-name" placeholder="e.g., Ginger Tea" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold" required>
+                        </div>
+                        <!-- Category -->
+                        <div>
+                            <label for="item-category" class="block text-sm font-medium text-gray-700">Category*</label>
+                            <select id="item-category" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold" required>
+                                <option value="Beverage">Beverage</option>
+                                <option value="Snack">Snack</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2 -->
+                    <div class="space-y-4">
+                        <!-- Price -->
+                        <div>
+                            <label for="item-price" class="block text-sm font-medium text-gray-700">Price (INR)*</label>
+                            <input type="number" id="item-price" placeholder="e.g., 15" min="0" step="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold" required>
+                        </div>
+                        
+                        <!-- Active Toggle -->
+                        <div class="pt-2">
+                            <label for="item-isActive" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <label class="toggle-switch">
+                                <input id="item-isActive" type="checkbox" checked class="toggle-switch-input">
+                                <span class="toggle-switch-label">
+                                    <span class="toggle-switch-dot"></span>
+                                </span>
+                                <span class="ml-14 text-sm font-medium text-gray-700" id="item-isActive-label">Active (On Menu)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Options -->
+                <div class="mt-6">
+                    <button type="button" id="advanced-options-toggle" class="text-sm font-medium text-ginger-gold hover:text-tea-brown">
+                        Advanced Options <i class="ph ph-caret-down ml-1"></i>
+                    </button>
+                    <div id="advanced-options-content" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
+                        <!-- Image URL -->
+                        <div>
+                            <label for="item-imageUrl" class="block text-sm font-medium text-gray-700">Image URL (Optional)</label>
+                            <input type="url" id="item-imageUrl" placeholder="https://..." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold">
+                        </div>
+                        <!-- Display Order -->
+                        <div>
+                            <label for="item-displayOrder" class="block text-sm font-medium text-gray-700">Display Order (Optional)</label>
+                            <input type="number" id="item-displayOrder" min="0" value="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-ginger-gold focus:ring-ginger-gold">
+                            <p class="text-xs text-gray-500 mt-1">Lower numbers appear first.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="flex gap-4 mt-6 pt-6 border-t">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ph ph-floppy-disk mr-1"></i> <span id="form-save-btn-text">Save New Item</span>
+                    </button>
+                    <button type="button" id="form-cancel-btn" class="btn btn-outline hidden">Cancel Edit</button>
+                </div>
+            </form>
+
+            <!-- Menu List -->
+            <h3 class="text-2xl font-serif mb-4">Current Menu Items</h3>
+            <div id="manage-menu-list" class="space-y-4">
+                <!-- Item cards injected by JS -->
+                <!-- Example Card:
+                <div class="bg-white rounded-lg shadow-sm border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <div class="mb-4 sm:mb-0">
+                        <div class="flex items-center gap-3 mb-1">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            <span class="text-sm text-gray-500">Beverage</span>
+                        </div>
+                        <h4 class="text-lg font-bold text-tea-brown">Ginger Tea</h4>
+                    </div>
+                    <div class="flex sm:flex-col md:flex-row items-center gap-4">
+                        <span class="text-xl font-bold text-ginger-gold w-20">₹20</span>
+                        <div class="flex gap-2">
+                            <button class="btn-icon text-gray-500 hover:text-ginger-gold" aria-label="Edit">
+                                <i class="ph ph-pencil-simple text-xl"></i>
+                            </button>
+                            <button class="btn-icon text-gray-500 hover:text-red-600" aria-label="Delete">
+                                <i class="ph ph-trash-simple text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ===== CART PANEL ===== -->
+    <!-- Backdrop -->
+    <div id="cart-backdrop" class="fixed inset-0 bg-black/50 z-40 hidden transition-opacity duration-300"></div>
+    <!-- Panel -->
+    <aside id="cart-panel" class="fixed top-0 right-0 z-50 w-full md:w-96 h-full bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Header -->
+        <div class="flex justify-between items-center p-4 border-b border-gray-200">
+            <h3 class="text-2xl font-serif text-tea-brown">Current Bill</h3>
+            <button id="cart-close-btn" class="btn-icon text-gray-500" aria-label="Close cart">
+                <i class="ph ph-x text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cart-items-list-container" class="flex-1 overflow-y-auto cart-items-list p-4 space-y-4">
+            <!-- Cart items injected by JS -->
+        </div>
+
+        <!-- Empty Cart State -->
+        <div id="cart-empty-state" class="flex-1 flex flex-col justify-center items-center text-center p-4 hidden">
+            <i class="ph ph-shopping-cart text-8xl text-tea-brown/20"></i>
+            <p class="text-lg text-tea-brown/70 mt-4">Your bill is empty.</p>
+            <p class="text-sm text-gray-500">Add items from the menu to get started.</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-gray-200 bg-gray-50">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-lg font-medium text-gray-700">Subtotal:</span>
+                <span id="cart-subtotal" class="text-lg font-bold text-tea-brown">₹0</span>
+            </div>
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xl font-bold text-gray-900">Total:</span>
+                <span id="cart-total" class="text-2xl font-bold text-ginger-gold">₹0</span>
+            </div>
+            <div class="flex gap-2 mb-2">
+                <button id="cart-clear-btn" class="btn btn-outline w-1/2" disabled>
+                    <i class="ph ph-trash mr-1"></i> Clear Bill
+                </button>
+                <button id="cart-print-btn" class="btn btn-secondary w-1/2" disabled>
+                    <i class="ph ph-printer mr-1"></i> Print Bill
+                </button>
+            </div>
+            <button id="cart-pay-btn" class="btn btn-primary w-full text-lg" disabled>
+                <i class="ph ph-qr-code mr-1"></i> Pay Now
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===== MODAL CONTAINER ===== -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity duration-300"></div>
+    
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[70] bg-white p-6 rounded-lg shadow-xl w-full max-w-md hidden">
+        <h4 id="confirm-modal-title" class="text-xl font-serif text-tea-brown mb-4">Are you sure?</h4>
+        <p id="confirm-modal-text" class="text-gray-600 mb-6">This action cannot be undone.</p>
+        <div class="flex justify-end gap-4">
+            <button id="confirm-modal-cancel" class="btn btn-outline">Cancel</button>
+            <button id="confirm-modal-confirm" class="btn btn-danger">Confirm</button>
+        </div>
+    </div>
+
+    <!-- QR Pay Modal -->
+    <div id="qr-pay-modal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[70] bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center hidden">
+        <h4 class="text-2xl font-serif text-tea-brown mb-2">Scan to Pay</h4>
+        <p class="text-3xl font-bold text-ginger-gold mb-4" id="qr-modal-total">Total: ₹0</p>
+        <div id="qr-code-container" class="flex justify-center items-center w-64 h-64 mx-auto mb-4 bg-white rounded-lg overflow-hidden">
+            <!-- Replaced with static image -->
+            <img src="https://i.postimg.cc/903kFTYt/qr-page-0001.jpg" alt="Scan to Pay" class="w-full h-full object-contain">
+        </div>
+        <p class="text-sm text-gray-500 mb-4">Scan the QR code to complete the payment.</p>
+        <div class="flex gap-4">
+            <button id="qr-modal-close" class="btn btn-outline w-1/2">Cancel</button>
+            <button id="qr-modal-paid" class="btn btn-primary w-1/2">
+                <i class="ph ph-check-circle mr-1"></i> Mark as Paid
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div id="toast-container"></div>
+
+    <!-- ===== PRINT RECEIPT AREA (Hidden) ===== -->
+    <div id="print-receipt-area" class="hidden">
+        <h2 id="print-shop-name">New Tea Time</h2>
+        <p id="print-shop-address">123, Tea Stall Lane, Chennai</p>
+        <p id="print-shop-phone">+91 12345 67890</p>
+        <p>--------------------------------</p>
+        <p>Receipt #: <span id="print-order-id"></span></p>
+        <p>Date: <span id="print-date-time"></span></p>
+        <p>--------------------------------</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody id="print-items-table">
+                <!-- Print items injected by JS -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2">Subtotal</td>
+                    <td id="print-subtotal">₹0</td>
+                </tr>
+                <tr>
+                    <td colspan="2">Total</td>
+                    <td id="print-total">₹0</td>
+                </tr>
+            </tfoot>
+        </table>
+        <p class="footer">--------------------------------</p>
+        <p class="footer">Thank you! Visit again!</p>
+        <p class="footer">Brewing smiles since 2025</p>
+    </div>
+
+
+    <!-- ======================= -->
+    <!-- ===== JAVASCRIPT ===== -->
+    <!-- ======================= -->
+    <script type="module">
+        // --- INITIAL DATA & CONSTANTS ---
+        const STORAGE_PREFIX = 'teaShop';
+        const STORAGE_KEYS = {
+            MENU: `${STORAGE_PREFIX}.menu`,
+            ORDERS: `${STORAGE_PREFIX}.orders`,
+            SETTINGS: `${STORAGE_PREFIX}.settings`,
+        };
+
+        const INITIAL_MENU_DATA = [
+            // Note: ImageURLs are kept in the data for the 'Manage Menu' section, but not used in the main customer menu.
+            { id: "bev_tea", name: "Tea", category: "Beverage", price: 10, imageUrl: "https://images.pexels.com/photos/39347/tea-tea-leaves-tea-time-drink-39347.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 1 },
+            { id: "bev_ginger_tea", name: "Ginger Tea", category: "Beverage", price: 20, imageUrl: "https://images.pexels.com/photos/10150244/pexels-photo-10150244.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 2 },
+            { id: "bev_boost_tea", name: "Boost Tea", category: "Beverage", price: 15, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Boost+Tea", isActive: true, displayOrder: 3 },
+            { id: "bev_coffee", name: "Coffee", category: "Beverage", price: 20, imageUrl: "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 4 },
+            { id: "bev_milk", name: "Milk", category: "Beverage", price: 15, imageUrl: "https://images.pexels.com/photos/248412/pexels-photo-248412.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 5 },
+            { id: "bev_boost", name: "Boost", category: "Beverage", price: 25, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Boost", isActive: true, displayOrder: 6 },
+            { id: "bev_horlicks", name: "Horlicks", category: "Beverage", price: 25, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Horlicks", isActive: true, displayOrder: 7 },
+            { id: "bev_turmeric_milk", name: "Turmeric Milk", category: "Beverage", price: 20, imageUrl: "https://images.pexels.com/photos/6112015/pexels-photo-6112015.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 8 },
+            { id: "bev_ragi_malt", name: "Ragi Malt", category: "Beverage", price: 20, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Ragi+Malt", isActive: true, displayOrder: 9 },
+            { id: "snk_egg_puffs", name: "Egg Puffs", category: "Snack", price: 20, imageUrl: "https://images.pexels.com/photos/11109001/pexels-photo-11109001.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 10 },
+            { id: "snk_veg_puffs", name: "Veg Puffs", category: "Snack", price: 20, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Veg+Puffs", isActive: true, displayOrder: 11 },
+            { id: "snk_chicken_puffs", name: "Chicken Puffs", category: "Snack", price: 25, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Chicken+Puffs", isActive: true, displayOrder: 12 },
+            { id: "snk_veg_samosa", name: "Veg Samosa", category: "Snack", price: 20, imageUrl: "https://images.pexels.com/photos/2471171/pexels-photo-2471171.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 13 },
+            { id: "snk_coconut_ball_puffs", name: "Coconut Ball Puffs", category: "Snack", price: 15, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Coconut+Ball", isActive: true, displayOrder: 14 },
+            { id: "snk_chocolate_cake", name: "Chocolate Cake", category: "Snack", price: 30, imageUrl: "https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 15 },
+            { id: "snk_honey_cake", name: "Honey Cake", category: "Snack", price: 30, imageUrl: "https://images.pexels.com/photos/1854037/pexels-photo-1854037.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 16 },
+            { id: "snk_jam_bun", name: "Jam Bun", category: "Snack", price: 15, imageUrl: "https://placehold.co/300x200/FAF5EF/3E2C1C?text=Jam+Bun", isActive: true, displayOrder: 17 },
+            { id: "snk_butter_biscuit", name: "Butter Biscuit", category: "Snack", price: 2, imageUrl: "https://images.pexels.com/photos/2067605/pexels-photo-2067605.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 18 },
+            { id: "snk_peanut_burfi", name: "Peanut Burfi", category: "Snack", price: 5, imageUrl: "https://images.pexels.com/photos/8085573/pexels-photo-8085573.jpeg?auto=compress&cs=tinysrgb&w=300", isActive: true, displayOrder: 19 }
+        ];
+
+        // --- APPLICATION STATE ---
+        const state = {
+            menu: [],
+            orders: [],
+            settings: {},
+            currentCart: [], // Array of { id, name, qty, unitPrice, lineTotal }
+            salesChart: null,
+        };
+
+        // --- DOM SELECTORS ---
+        // (Caching selectors for performance)
+        const $ = (selector) => document.querySelector(selector);
+        const $$ = (selector) => document.querySelectorAll(selector);
+        
+        const dom = {
+            pageSections: $$('.page-section'),
+            navLinks: $$('.nav-link'),
+            mobileNavToggle: $('#mobile-nav-toggle'),
+            mobileNavMenu: $('#mobile-nav-menu'),
+            // Menu
+            menuGrid: $('#menu-grid'),
+            menuSearchInput: $('#menu-search-input'),
+            menuCategoryFilters: $('#menu-category-filters'),
+            menuEmptyState: $('#menu-empty-state'),
+            // Cart
+            cartToggleBtn: $('#cart-toggle-btn'),
+            cartItemCountBadge: $('#cart-item-count-badge'),
+            cartPanel: $('#cart-panel'),
+            cartBackdrop: $('#cart-backdrop'),
+            cartCloseBtn: $('#cart-close-btn'),
+            cartItemsListContainer: $('#cart-items-list-container'),
+            cartEmptyState: $('#cart-empty-state'),
+            cartSubtotal: $('#cart-subtotal'),
+            cartTotal: $('#cart-total'),
+            cartClearBtn: $('#cart-clear-btn'),
+            cartPrintBtn: $('#cart-print-btn'),
+            cartPayBtn: $('#cart-pay-btn'),
+            // Modals
+            modalBackdrop: $('#modal-backdrop'),
+            confirmModal: {
+                el: $('#confirm-modal'),
+                title: $('#confirm-modal-title'),
+                text: $('#confirm-modal-text'),
+                confirmBtn: $('#confirm-modal-confirm'),
+                cancelBtn: $('#confirm-modal-cancel'),
+            },
+            qrPayModal: {
+                el: $('#qr-pay-modal'),
+                total: $('#qr-modal-total'),
+                qrCodeContainer: $('#qr-code-container'),
+                closeBtn: $('#qr-modal-close'),
+                paidBtn: $('#qr-modal-paid'),
+            },
+            // Toast
+            toastContainer: $('#toast-container'),
+            // Reports
+            reportMonthSelect: $('#report-month'),
+            reportYearSelect: $('#report-year'),
+            reportTotalRevenue: $('#report-total-revenue'),
+            reportTotalOrders: $('#report-total-orders'),
+            reportAvgOrderValue: $('#report-avg-order-value'),
+            salesChartCanvas: $('#sales-chart-canvas'),
+            chartEmptyState: $('#chart-empty-state'),
+            reportTopItems: $('#report-top-items'),
+            reportOrdersTableBody: $('#report-orders-table tbody'),
+            exportCsvBtn: $('#export-csv-btn'),
+            resetAllDataBtn: $('#reset-all-data-btn'),
+            // Manage Menu
+            menuItemForm: $('#menu-item-form'),
+            formTitle: $('#form-title'),
+            formSaveBtnText: $('#form-save-btn-text'),
+            formCancelBtn: $('#form-cancel-btn'),
+            itemIdInput: $('#menu-item-id'),
+            itemNameInput: $('#item-name'),
+            itemCategoryInput: $('#item-category'),
+            itemPriceInput: $('#item-price'),
+            itemImageUrlInput: $('#item-imageUrl'),
+            itemDisplayOrderInput: $('#item-displayOrder'),
+            itemIsActiveInput: $('#item-isActive'),
+            itemIsActiveLabel: $('#item-isActive-label'),
+            advancedOptionsToggle: $('#advanced-options-toggle'),
+            advancedOptionsContent: $('#advanced-options-content'),
+            manageMenuList: $('#manage-menu-list'),
+            // Print
+            printReceipt: {
+                shopName: $('#print-shop-name'),
+                shopAddress: $('#print-shop-address'),
+                shopPhone: $('#print-shop-phone'),
+                orderId: $('#print-order-id'),
+                dateTime: $('#print-date-time'),
+                itemsTableBody: $('#print-items-table'),
+                subtotal: $('#print-subtotal'),
+                total: $('#print-total'),
+            }
+        };
+
+        // --- UTILITY FUNCTIONS ---
+        
+        /**
+         * Formats a number as Indian Rupee (INR)
+         * @param {number} amount - The amount to format
+         * @returns {string} - Formatted currency string
+         */
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+            }).format(amount);
+        };
+
+        /**
+         * Generates a unique ID
+         * @returns {string}
+         */
+        const generateId = (prefix = '') => {
+            return `${prefix}${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        };
+
+        /**
+         * Generates a human-readable Order ID
+         * @returns {string} - e.g., ORD-2025-11-05-12345
+         */
+        const generateOrderId = () => {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '');
+            return `ORD-${dateStr}-${timeStr.slice(-5)}`;
+        };
+
+        /**
+         * Shows a toast notification
+         * @param {string} message - The text to display
+         * @param {'success' | 'error' | 'info'} type - The toast type
+         */
+        const showToast = (message, type = 'success') => {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            dom.toastContainer.appendChild(toast);
+
+            // Trigger show animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            // Hide and remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300); // Wait for fade out
+            }, 3000);
+        };
+
+        /**
+         * Shows a confirmation modal
+         * @param {string} title - The modal title
+         * @param {string} text - The modal body text
+         * @returns {Promise<boolean>} - Resolves to true if confirmed, false if canceled
+         */
+        const showConfirmModal = (title, text) => {
+            return new Promise((resolve) => {
+                dom.confirmModal.title.textContent = title;
+                dom.confirmModal.text.textContent = text;
+                
+                dom.modalBackdrop.classList.remove('hidden');
+                dom.confirmModal.el.classList.remove('hidden');
+
+                const onConfirm = () => {
+                    close();
+                    resolve(true);
+                };
+
+                const onCancel = () => {
+                    close();
+                    resolve(false);
+                };
+
+                const close = () => {
+                    dom.modalBackdrop.classList.add('hidden');
+                    dom.confirmModal.el.classList.add('hidden');
+                    dom.confirmModal.confirmBtn.removeEventListener('click', onConfirm);
+                    dom.confirmModal.cancelBtn.removeEventListener('click', onCancel);
+                };
+
+                dom.confirmModal.confirmBtn.addEventListener('click', onConfirm);
+                dom.confirmModal.cancelBtn.addEventListener('click', onCancel);
+            });
+        };
+
+        /**
+         * Debounces a function
+         * @param {Function} func - The function to debounce
+         * @param {number} delay - The delay in milliseconds
+         * @returns {Function} - The debounced function
+         */
+        const debounce = (func, delay) => {
+            let timeoutId;
+            return (...args) => {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    func.apply(this, args);
+                }, delay);
+            };
+        };
+
+        // --- LOCAL STORAGE ADAPTER ---
+        const Storage = {
+            get(key) {
+                try {
+                    const value = localStorage.getItem(key);
+                    return value ? JSON.parse(value) : null;
+                } catch (e) {
+                    console.error(`Error getting item ${key} from localStorage`, e);
+                    return null;
+                }
+            },
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    console.error(`Error setting item ${key} in localStorage`, e);
+                    showToast('Error saving data. Storage might be full.', 'error');
+                }
+            },
+            remove(key) {
+                localStorage.removeItem(key);
+            },
+            init() {
+                // Seed menu if it doesn't exist
+                if (!this.get(STORAGE_KEYS.MENU)) {
+                    this.set(STORAGE_KEYS.MENU, INITIAL_MENU_DATA);
+                }
+                // Ensure orders exist
+                if (!this.get(STORAGE_KEYS.ORDERS)) {
+                    this.set(STORAGE_KEYS.ORDERS, []);
+                }
+                // Ensure settings exist
+                if (!this.get(STORAGE_KEYS.SETTINGS)) {
+                    this.set(STORAGE_KEYS.SETTINGS, {
+                        shopName: "New Tea Time",
+                        address: "123, Tea Stall Lane, Chennai",
+                        phone: "+91 12345 67890",
+                        printFooter: "Thank you! Visit again!",
+                    });
+                }
+
+                // Load state
+                state.menu = this.get(STORAGE_KEYS.MENU);
+                state.orders = this.get(STORAGE_KEYS.ORDERS);
+                state.settings = this.get(STORAGE_KEYS.SETTINGS);
+            }
+        };
+
+        // --- ROUTING ---
+        const Router = {
+            init() {
+                window.addEventListener('hashchange', this.handleRouteChange);
+                this.handleRouteChange(); // Handle initial load
+                this.initNavLinks();
+                
+                // Close mobile nav on link click
+                dom.mobileNavMenu.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'A') {
+                        dom.mobileNavMenu.classList.add('hidden');
+                    }
+                });
+            },
+            handleRouteChange() {
+                const hash = window.location.hash || '#home';
+                const pageId = hash.substring(1);
+
+                // Hide all pages
+                dom.pageSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                // Show active page
+                const activePage = $(hash);
+                if (activePage) {
+                    activePage.classList.add('active');
+                } else {
+                    $('#home').classList.add('active'); // Fallback to home
+                }
+
+                // Update active nav link
+                dom.navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === hash || (hash === '#home' && link.dataset.navlink === 'home'));
+                });
+
+                // Run page-specific logic
+                if (pageId === 'menu') Menu.render();
+                if (pageId === 'reports') Reports.render();
+                if (pageId === 'manage') ManageMenu.renderList();
+            },
+            initNavLinks() {
+                // Handle nav clicks to prevent default scroll and just change hash
+                dom.navLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        // For mobile nav, this is handled by the parent listener
+                        if (!link.closest('#mobile-nav-menu')) {
+                            // no e.preventDefault() needed, hashchange handles it
+                        }
+                    });
+                });
+                
+                // Mobile nav toggle
+                dom.mobileNavToggle.addEventListener('click', () => {
+                    dom.mobileNavMenu.classList.toggle('hidden');
+                });
+            }
+        };
+
+        // --- MENU MODULE ---
+        const Menu = {
+            init() {
+                dom.menuSearchInput.addEventListener('input', debounce(this.handleFilterChange, 250));
+                dom.menuCategoryFilters.addEventListener('click', (e) => this.handleCategoryClick(e));
+            },
+            handleFilterChange() {
+                Menu.render();
+            },
+            handleCategoryClick(e) {
+                if (e.target.tagName === 'BUTTON') {
+                    // Remove active class from all
+                    dom.menuCategoryFilters.querySelectorAll('button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    // Add active class to clicked
+                    e.target.classList.add('active');
+                    Menu.render();
+                }
+            },
+            render() {
+                const searchTerm = dom.menuSearchInput.value.toLowerCase();
+                const activeCategory = dom.menuCategoryFilters.querySelector('button.active').dataset.category;
+
+                const filteredMenu = state.menu
+                    .filter(item => item.isActive)
+                    .filter(item => {
+                        const matchesSearch = item.name.toLowerCase().includes(searchTerm);
+                        const matchesCategory = (activeCategory === 'all') || (item.category === activeCategory);
+                        return matchesSearch && matchesCategory;
+                    })
+                    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+                dom.menuGrid.innerHTML = '';
+                if (filteredMenu.length === 0) {
+                    dom.menuEmptyState.classList.remove('hidden');
+                    return;
+                }
+                
+                dom.menuEmptyState.classList.add('hidden');
+                
+                filteredMenu.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white rounded-lg shadow-sm border border-transparent hover:border-ginger-gold/50 transition-all duration-300 transform hover:-translate-y-1 menu-item-card";
+                    // Apply stagger delay
+                    card.style.animationDelay = `${index * 50}ms`;
+                    
+                    card.innerHTML = `
+                        <div class="p-5 flex justify-between items-center">
+                            <div>
+                                <h3 class="text-xl font-serif font-bold text-tea-brown">${item.name}</h3>
+                                <p class="text-lg font-semibold text-ginger-gold mt-1">${formatCurrency(item.price)}</p>
+                            </div>
+                            <button class="btn btn-secondary rounded-full add-to-cart-btn p-3" data-id="${item.id}" aria-label="Add ${item.name} to bill">
+                                <i class="ph ph-plus text-xl"></i>
+                            </button>
+                        </div>
+                    `;
+                    // Add click event to the button
+                    card.querySelector('.add-to-cart-btn').addEventListener('click', (e) => {
+                        e.stopPropagation(); // Prevent card click if button is clicked
+                        Cart.addItem(item.id);
+                    });
+                    
+                    // Add click event to the whole card (for easier tapping)
+                    card.addEventListener('click', () => {
+                        Cart.addItem(item.id);
+                    });
+                    
+                    dom.menuGrid.appendChild(card);
+                });
+            }
+        };
+
+        // --- CART MODULE ---
+        const Cart = {
+            init() {
+                // Use arrow functions to ensure 'this' refers to the Cart object
+                dom.cartToggleBtn.addEventListener('click', () => this.toggle());
+                dom.cartCloseBtn.addEventListener('click', () => this.close());
+                dom.cartBackdrop.addEventListener('click', () => this.close());
+                dom.cartClearBtn.addEventListener('click', () => this.handleClear());
+                dom.cartPayBtn.addEventListener('click', () => this.handlePay());
+                dom.cartPrintBtn.addEventListener('click', () => this.handlePrint());
+                
+                // Listener for item quantity changes/removals
+                dom.cartItemsListContainer.addEventListener('click', (e) => {
+                    const target = e.target;
+                    const cartItem = target.closest('.cart-item');
+                    if (!cartItem) return;
+                    
+                    const id = cartItem.dataset.id;
+
+                    // Qty Increase
+                    if (target.closest('.qty-increase')) {
+                        this.updateItemQty(id, (this.getItemQty(id) || 0) + 1);
+                    }
+                    // Qty Decrease
+                    if (target.closest('.qty-decrease')) {
+                        this.updateItemQty(id, (this.getItemQty(id) || 0) - 1);
+                    }
+                    // Remove Item
+                    if (target.closest('.remove-item')) {
+                        this.removeItem(id);
+                    }
+                });
+            },
+            open() {
+                dom.cartPanel.classList.remove('translate-x-full');
+                dom.cartBackdrop.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Prevent background scroll
+            },
+            close() {
+                dom.cartPanel.classList.add('translate-x-full');
+                dom.cartBackdrop.classList.add('hidden');
+                document.body.style.overflow = '';
+            },
+            toggle() {
+                if (dom.cartPanel.classList.contains('translate-x-full')) {
+                    this.open();
+                } else {
+                    this.close();
+                }
+            },
+            getItemQty(id) {
+                const item = state.currentCart.find(i => i.id === id);
+                return item ? item.qty : 0;
+            },
+            addItem(id) {
+                const menuItem = state.menu.find(item => item.id === id);
+                if (!menuItem) return;
+
+                const cartItem = state.currentCart.find(item => item.id === id);
+
+                if (cartItem) {
+                    // Item already in cart, check max qty
+                    if (cartItem.qty < 20) {
+                        cartItem.qty++;
+                        cartItem.lineTotal = cartItem.qty * cartItem.unitPrice;
+                    } else {
+                        showToast('Max quantity (20) reached', 'info');
+                    }
+                } else {
+                    // Add new item to cart
+                    state.currentCart.push({
+                        id: menuItem.id,
+                        name: menuItem.name,
+                        qty: 1,
+                        unitPrice: menuItem.price,
+                        lineTotal: menuItem.price
+                    });
+                }
+                
+                showToast(`${menuItem.name} added to bill`, 'success');
+                this.render();
+                this.open(); // Open cart on add
+            },
+            updateItemQty(id, newQty) {
+                const cartItem = state.currentCart.find(item => item.id === id);
+                if (!cartItem) return;
+                
+                if (newQty <= 0) {
+                    // Remove item if qty is 0 or less
+                    this.removeItem(id);
+                } else if (newQty > 20) {
+                    cartItem.qty = 20;
+                    showToast('Max quantity (20) reached', 'info');
+                } else {
+                    cartItem.qty = newQty;
+                    cartItem.lineTotal = cartItem.qty * cartItem.unitPrice;
+                }
+                
+                this.render();
+            },
+            removeItem(id) {
+                state.currentCart = state.currentCart.filter(item => item.id !== id);
+                showToast('Item removed from bill', 'info');
+                this.render();
+            },
+            async handleClear() {
+                const confirmed = await showConfirmModal(
+                    'Clear Bill?',
+                    'Are you sure you want to remove all items from the current bill?'
+                );
+                if (confirmed) {
+                    state.currentCart = [];
+                    showToast('Bill cleared', 'success');
+                    this.render();
+                }
+            },
+            handlePay() {
+                Payment.showQRModal();
+            },
+            handlePrint() {
+                this.renderPrintReceipt();
+                window.print();
+            },
+            render() {
+                // Render cart items
+                if (state.currentCart.length === 0) {
+                    dom.cartItemsListContainer.innerHTML = '';
+                    dom.cartItemsListContainer.classList.add('hidden');
+                    dom.cartEmptyState.classList.remove('hidden');
+                } else {
+                    dom.cartItemsListContainer.classList.remove('hidden');
+                    dom.cartEmptyState.classList.add('hidden');
+                    
+                    dom.cartItemsListContainer.innerHTML = state.currentCart.map(item => `
+                        <div class="flex items-center gap-3 p-2 bg-cream/50 rounded-lg cart-item" data-id="${item.id}">
+                            <div class="flex-1">
+                                <p class="font-semibold text-tea-brown">${item.name}</p>
+                                <p class="text-sm text-gray-600">${formatCurrency(item.unitPrice)}</p>
+                            </div>
+                            <!-- Qty Stepper -->
+                            <div class="flex items-center border border-gray-300 rounded-md">
+                                <button class="qty-decrease px-2 py-1 text-gray-600 hover:text-red-500" aria-label="Decrease quantity">
+                                    <i class="ph ph-minus"></i>
+                                </button>
+                                <span class="px-3 py-1 text-sm font-bold">${item.qty}</span>
+                                <button class="qty-increase px-2 py-1 text-gray-600 hover:text-leaf-green" aria-label="Increase quantity">
+                                    <i class="ph ph-plus"></i>
+                                </button>
+                            </div>
+                            <!-- Line Total -->
+                            <p class="w-16 text-right font-medium">${formatCurrency(item.lineTotal)}</p>
+                            <!-- Remove -->
+                            <button class="remove-item text-gray-400 hover:text-red-600 p-1" aria-label="Remove item">
+                                <i class="ph ph-trash-simple text-lg"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                // Calculate totals
+                const subTotal = state.currentCart.reduce((acc, item) => acc + item.lineTotal, 0);
+                const total = subTotal; // No tax
+
+                // Render totals
+                dom.cartSubtotal.textContent = formatCurrency(subTotal);
+                dom.cartTotal.textContent = formatCurrency(total);
+
+                // Update cart badge
+                const totalItems = state.currentCart.reduce((acc, item) => acc + item.qty, 0);
+                if (totalItems > 0) {
+                    dom.cartItemCountBadge.textContent = totalItems;
+                    dom.cartItemCountBadge.classList.remove('hidden');
+                } else {
+                    dom.cartItemCountBadge.classList.add('hidden');
+                }
+
+                // Enable/Disable buttons
+                const hasItems = state.currentCart.length > 0;
+                dom.cartClearBtn.disabled = !hasItems;
+                dom.cartPrintBtn.disabled = !hasItems;
+                dom.cartPayBtn.disabled = !hasItems;
+            },
+            renderPrintReceipt() {
+                const now = new Date();
+                const total = state.currentCart.reduce((acc, item) => acc + item.lineTotal, 0);
+                
+                dom.printReceipt.orderId.textContent = generateOrderId().split('-').pop(); // Just the time part
+                dom.printReceipt.dateTime.textContent = now.toLocaleString('en-IN');
+                
+                dom.printReceipt.itemsTableBody.innerHTML = state.currentCart.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.qty}</td>
+                        <td>${formatCurrency(item.lineTotal)}</td>
+                    </tr>
+                `).join('');
+                
+                dom.printReceipt.subtotal.textContent = formatCurrency(total);
+                dom.printReceipt.total.textContent = formatCurrency(total);
+            }
+        };
+
+        // --- PAYMENT & QR MODULE ---
+        const Payment = {
+            init() {
+                // Use arrow functions to ensure 'this' refers to the Payment object
+                dom.qrPayModal.closeBtn.addEventListener('click', () => this.closeQRModal());
+                dom.qrPayModal.paidBtn.addEventListener('click', () => this.handleMarkAsPaid());
+            },
+            showQRModal() {
+                const total = state.currentCart.reduce((acc, item) => acc + item.lineTotal, 0);
+                if (total <= 0) return;
+
+                const orderId = generateOrderId();
+                const payload = `Store: ${state.settings.shopName}|OrderId: ${orderId}|Amount: ${total}|Note: Tea Shop POS`;
+
+                dom.qrPayModal.total.textContent = `Total: ${formatCurrency(total)}`;
+                dom.qrPayModal.qrCodeContainer.innerHTML = '<img src="https://i.postimg.cc/903kFTYt/qr-page-0001.jpg" alt="Scan to Pay" class="w-full h-full object-contain">'; // Clear previous QR and set image
+                
+                dom.modalBackdrop.classList.remove('hidden');
+                dom.qrPayModal.el.classList.remove('hidden');
+            },
+            closeQRModal() {
+                dom.modalBackdrop.classList.add('hidden');
+                dom.qrPayModal.el.classList.add('hidden');
+                dom.qrPayModal.qrCodeContainer.innerHTML = '';
+            },
+            handleMarkAsPaid() {
+                Orders.saveCurrentCartAsOrder(true);
+                this.closeQRModal();
+                Cart.close();
+            }
+        };
+
+        // --- ORDERS MODULE ---
+        const Orders = {
+            saveCurrentCartAsOrder(isPaid) {
+                if (state.currentCart.length === 0) return;
+
+                const subTotal = state.currentCart.reduce((acc, item) => acc + item.lineTotal, 0);
+                const total = subTotal;
+                
+                const newOrder = {
+                    orderId: generateOrderId(),
+                    timestamp: new Date().toISOString(),
+                    items: [...state.currentCart], // Deep copy cart items
+                    subTotal: subTotal,
+                    total: total,
+                    paid: isPaid
+                };
+
+                state.orders.push(newOrder);
+                Storage.set(STORAGE_KEYS.ORDERS, state.orders);
+
+                if (isPaid) {
+                    showToast('Payment recorded successfully!', 'success');
+                } else {
+                    showToast('Order saved as unpaid', 'info');
+                }
+
+                // Clear cart
+                state.currentCart = [];
+                Cart.render();
+            }
+        };
+
+        // --- REPORTS MODULE ---
+        const Reports = {
+            init() {
+                this.populateDateFilters();
+                // Use arrow functions for correct 'this' context (even though Reports uses static-like calls)
+                dom.reportMonthSelect.addEventListener('change', () => this.render());
+                dom.reportYearSelect.addEventListener('change', () => this.render());
+                dom.exportCsvBtn.addEventListener('click', () => this.exportCSV());
+                dom.resetAllDataBtn.addEventListener('click', () => this.handleResetData());
+
+                // FIX: Add a resize listener to redraw the chart
+                window.addEventListener('resize', debounce(() => {
+                    const hash = window.location.hash || '#home';
+                    // Only redraw chart if the reports page is active
+                    if (hash === '#reports' && dom.salesChartCanvas.offsetParent !== null) {
+                        Reports.renderChart(Reports.getFilteredOrders());
+                    }
+                }, 300));
+            },
+            populateDateFilters() {
+                const now = new Date();
+                const currentMonth = now.getMonth();
+                const currentYear = now.getFullYear();
+
+                // Months
+                const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                dom.reportMonthSelect.innerHTML = months.map((month, i) => `
+                    <option value="${i}" ${i === currentMonth ? 'selected' : ''}>${month}</option>
+                `).join('');
+
+                // Years (last 3 years + current)
+                dom.reportYearSelect.innerHTML = '';
+                for (let i = 0; i < 4; i++) {
+                    const year = currentYear - i;
+                    dom.reportYearSelect.innerHTML += `<option value="${year}" ${i === 0 ? 'selected' : ''}>${year}</option>`;
+                }
+            },
+            getFilteredOrders() {
+                const selectedMonth = parseInt(dom.reportMonthSelect.value);
+                const selectedYear = parseInt(dom.reportYearSelect.value);
+
+                return state.orders
+                    .filter(order => order.paid)
+                    .filter(order => {
+                        const orderDate = new Date(order.timestamp);
+                        return orderDate.getMonth() === selectedMonth && orderDate.getFullYear() === selectedYear;
+                    });
+            },
+            render() {
+                const filteredOrders = Reports.getFilteredOrders();
+                
+                // 1. Render Summary Cards
+                const totalRevenue = filteredOrders.reduce((acc, order) => acc + order.total, 0);
+                const totalOrders = filteredOrders.length;
+                const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+
+                dom.reportTotalRevenue.textContent = formatCurrency(totalRevenue);
+                dom.reportTotalOrders.textContent = totalOrders;
+                dom.reportAvgOrderValue.textContent = formatCurrency(avgOrderValue);
+
+                // 2. Render Top 5 Items
+                const itemCounts = new Map();
+                filteredOrders.forEach(order => {
+                    order.items.forEach(item => {
+                        itemCounts.set(item.name, (itemCounts.get(item.name) || 0) + item.qty);
+                    });
+                });
+                const topItems = [...itemCounts.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5);
+                
+                if (topItems.length > 0) {
+                    dom.reportTopItems.innerHTML = topItems.map((item, i) => `
+                        <li class="flex justify-between items-center text-sm p-2 ${i % 2 === 0 ? 'bg-cream/50' : ''} rounded">
+                            <span>${i + 1}. ${item[0]}</span>
+                            <span class="font-bold text-tea-brown">${item[1]} sold</span>
+                        </li>
+                    `).join('');
+                } else {
+                    dom.reportTopItems.innerHTML = `<li class="text-gray-500 text-sm">No items sold.</li>`;
+                }
+
+                // 3. Render Orders Table
+                if (filteredOrders.length > 0) {
+                    dom.reportOrdersTableBody.innerHTML = filteredOrders
+                        .sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)) // Newest first
+                        .map(order => `
+                        <tr class="hover:bg-cream/50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${order.orderId}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(order.timestamp).toLocaleString('en-IN')}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${order.items.length}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium text-leaf-green">${formatCurrency(order.total)}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    dom.reportOrdersTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center py-10 text-gray-500">No orders found for this period.</td>
+                        </tr>
+                    `;
+                }
+                
+                // 4. Render Chart
+                Reports.renderChart(filteredOrders);
+            },
+            renderChart(orders) {
+                const ctx = dom.salesChartCanvas.getContext('2d');
+                if (state.salesChart) {
+                    state.salesChart.destroy();
+                }
+
+                const selectedMonth = parseInt(dom.reportMonthSelect.value);
+                const selectedYear = parseInt(dom.reportYearSelect.value);
+                const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+
+                // Prepare data
+                const dailyData = new Array(daysInMonth).fill(0);
+                orders.forEach(order => {
+                    const day = new Date(order.timestamp).getDate();
+                    dailyData[day - 1] += order.total;
+                });
+                
+                const labels = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+                if (orders.length === 0) {
+                    dom.salesChartCanvas.classList.add('hidden');
+                    dom.chartEmptyState.classList.remove('hidden');
+                    return;
+                }
+                
+                dom.salesChartCanvas.classList.remove('hidden');
+                dom.chartEmptyState.classList.add('hidden');
+
+                // Simple Bar Chart (Canvas only, no lib)
+                const maxVal = Math.max(...dailyData);
+                if (maxVal === 0) {
+                   dom.salesChartCanvas.classList.add('hidden');
+                   dom.chartEmptyState.classList.remove('hidden');
+                   return;
+                }
+                
+                const canvas = dom.salesChartCanvas;
+                // Set canvas dimensions based on parent's current width
+                const parentWidth = canvas.parentElement.clientWidth;
+                const h = canvas.height = 300; // Fixed height
+                const w = canvas.width = parentWidth > 0 ? parentWidth : 300; // Use parent width, fallback
+                
+                const padding = 40;
+                const chartHeight = h - padding * 2;
+                const chartWidth = w - padding * 2;
+                const barWidth = chartWidth / daysInMonth * 0.8;
+                const barSpacing = chartWidth / daysInMonth * 0.2;
+                
+                ctx.clearRect(0, 0, w, h);
+                ctx.font = "12px 'Inter', sans-serif";
+                
+                // Y-axis
+                ctx.beginPath();
+                ctx.moveTo(padding, padding);
+                ctx.lineTo(padding, h - padding);
+                ctx.strokeStyle = '#ccc';
+                ctx.stroke();
+                
+                // Y-axis labels
+                const yTicks = 5;
+                for (let i = 0; i <= yTicks; i++) {
+                    const val = (maxVal / yTicks) * i;
+                    const yPos = h - padding - (val / maxVal) * chartHeight;
+                    ctx.fillStyle = '#666';
+                    ctx.fillText(formatCurrency(val), 0, yPos + 4);
+                }
+
+                // X-axis
+                ctx.beginPath();
+                ctx.moveTo(padding, h - padding);
+                ctx.lineTo(w - padding, h - padding);
+                ctx.stroke();
+
+                // Bars
+                dailyData.forEach((val, i) => {
+                    const barHeight = (val / maxVal) * chartHeight;
+                    const x = padding + i * (barWidth + barSpacing);
+                    const y = h - padding - barHeight;
+                    
+                    ctx.fillStyle = '#C58B3B'; // ginger-gold
+                    ctx.fillRect(x, y, barWidth, barHeight);
+                    
+                    // X-axis labels (show every 5 days)
+                    if ((i + 1) % 5 === 0 || i === 0) {
+                        ctx.fillStyle = '#666';
+                        ctx.fillText(i + 1, x + barWidth / 2, h - padding + 15);
+                    }
+                });
+            },
+            exportCSV() {
+                const orders = Reports.getFilteredOrders();
+                if (orders.length === 0) {
+                    showToast('No data to export', 'info');
+                    return;
+                }
+
+                let csvContent = "data:text/csv;charset=utf-8,";
+                // Headers
+                csvContent += "OrderID,Timestamp,Total,ItemsCount,Items (Name|Qty|Price)\n";
+
+                // Rows
+                orders.forEach(order => {
+                    const itemsStr = order.items
+                        .map(i => `${i.name}|${i.qty}|${i.unitPrice}`)
+                        .join(';'); // Use semicolon to separate items
+                    csvContent += `${order.orderId},${order.timestamp},${order.total},${order.items.length},"${itemsStr}"\n`;
+                });
+
+                // Create and download link
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `sales_report_${dom.reportYearSelect.value}_${dom.reportMonthSelect.options[dom.reportMonthSelect.selectedIndex].text}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                showToast('Report exported as CSV', 'success');
+            },
+            async handleResetData() {
+                const confirmed = await showConfirmModal(
+                    'Reset ALL Data?',
+                    'This will permanently delete all orders, reset the menu to its default, and clear all sales history. This cannot be undone.'
+                );
+                if (confirmed) {
+                    Storage.remove(STORAGE_KEYS.MENU);
+                    Storage.remove(STORAGE_KEYS.ORDERS);
+                    Storage.remove(STORAGE_KEYS.SETTINGS);
+                    
+                    // Re-initialize storage
+                    Storage.init();
+                    
+                    // Clear state
+                    state.currentCart = [];
+                    
+                    // Re-render everything
+                    Cart.render();
+                    Menu.render();
+                    Reports.populateDateFilters();
+                    Reports.render();
+                    ManageMenu.renderList();
+                    
+                    showToast('All app data has been reset', 'success');
+                }
+            }
+        };
+
+        // --- MANAGE MENU MODULE ---
+        const ManageMenu = {
+            init() {
+                // Use arrow functions for correct 'this' context
+                dom.menuItemForm.addEventListener('submit', (e) => this.handleSave(e));
+                dom.formCancelBtn.addEventListener('click', () => this.resetForm());
+                
+                dom.manageMenuList.addEventListener('click', (e) => {
+                    const editBtn = e.target.closest('.edit-item-btn');
+                    const deleteBtn = e.target.closest('.delete-item-btn');
+                    
+                    if (editBtn) {
+                        this.handleEdit(editBtn.dataset.id);
+                    }
+                    if (deleteBtn) {
+                        this.handleDelete(deleteBtn.dataset.id);
+                    }
+                });
+
+                // Toggle for Advanced Options
+                dom.advancedOptionsToggle.addEventListener('click', () => {
+                    const content = dom.advancedOptionsContent;
+                    const icon = dom.advancedOptionsToggle.querySelector('i');
+                    content.classList.toggle('hidden');
+                    if (content.classList.contains('hidden')) {
+                        icon.classList.remove('ph-caret-up');
+                        icon.classList.add('ph-caret-down');
+                    } else {
+                        icon.classList.remove('ph-caret-down');
+                        icon.classList.add('ph-caret-up');
+                    }
+                });
+
+                // Update toggle label
+                dom.itemIsActiveInput.addEventListener('change', () => {
+                    dom.itemIsActiveLabel.textContent = dom.itemIsActiveInput.checked ? 'Active (On Menu)' : 'Inactive (Hidden)';
+                });
+            },
+            renderList() {
+                dom.manageMenuList.innerHTML = '';
+                const sortedMenu = [...state.menu].sort((a,b) => a.displayOrder - b.displayOrder);
+                
+                if (sortedMenu.length === 0) {
+                    dom.manageMenuList.innerHTML = `<div class="text-center py-10 text-gray-500">No menu items found. Add one using the form above.</div>`;
+                    return;
+                }
+                
+                sortedMenu.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = `bg-white rounded-lg shadow-sm border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between ${!item.isActive ? 'opacity-60 bg-gray-50' : ''}`;
+                    card.innerHTML = `
+                        <div class="mb-4 sm:mb-0">
+                            <div class="flex items-center gap-3 mb-1">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${item.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                    ${item.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                                <span class="text-sm text-gray-500">${item.category}</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-tea-brown">${item.name}</h4>
+                        </div>
+                        <div class="flex sm:flex-col md:flex-row items-center gap-4">
+                            <span class="text-xl font-bold text-ginger-gold w-20">${formatCurrency(item.price)}</span>
+                            <div class="flex gap-2">
+                                <button class="btn-icon text-gray-500 hover:text-ginger-gold edit-item-btn" data-id="${item.id}" aria-label="Edit">
+                                    <i class="ph ph-pencil-simple text-xl"></i>
+                                </button>
+                                <button class="btn-icon text-gray-500 hover:text-red-600 delete-item-btn" data-id="${item.id}" aria-label="Delete">
+                                    <i class="ph ph-trash-simple text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    dom.manageMenuList.appendChild(card);
+                });
+            },
+            handleSave(e) {
+                e.preventDefault();
+                
+                const id = dom.itemIdInput.value;
+                const itemData = {
+                    name: dom.itemNameInput.value,
+                    category: dom.itemCategoryInput.value,
+                    price: parseFloat(dom.itemPriceInput.value),
+                    imageUrl: dom.itemImageUrlInput.value,
+                    displayOrder: parseInt(dom.itemDisplayOrderInput.value) || 100,
+                    isActive: dom.itemIsActiveInput.checked,
+                };
+
+                // Simple Validation
+                if (!itemData.name || !itemData.price || isNaN(itemData.price)) {
+                    showToast('Name and a valid Price are required', 'error');
+                    return;
+                }
+
+                if (id) {
+                    // Update existing
+                    const index = state.menu.findIndex(item => item.id === id);
+                    if (index > -1) {
+                        state.menu[index] = { ...state.menu[index], ...itemData };
+                    }
+                } else {
+                    // Create new
+                    itemData.id = generateId(itemData.category.toLowerCase().slice(0,3) + '_');
+                    state.menu.push(itemData);
+                }
+
+                Storage.set(STORAGE_KEYS.MENU, state.menu);
+                showToast(`Item ${id ? 'updated' : 'saved'} successfully`, 'success');
+                
+                this.resetForm();
+                this.renderList();
+                Menu.render(); // Re-render menu page
+            },
+            handleEdit(id) {
+                const item = state.menu.find(item => item.id === id);
+                if (!item) return;
+
+                dom.itemIdInput.value = item.id;
+                dom.itemNameInput.value = item.name;
+                dom.itemCategoryInput.value = item.category;
+                dom.itemPriceInput.value = item.price;
+                dom.itemImageUrlInput.value = item.imageUrl || '';
+                dom.itemDisplayOrderInput.value = item.displayOrder;
+                dom.itemIsActiveInput.checked = item.isActive;
+                dom.itemIsActiveLabel.textContent = item.isActive ? 'Active (On Menu)' : 'Inactive (Hidden)';
+                
+                dom.formTitle.textContent = 'Edit Item';
+                dom.formSaveBtnText.textContent = 'Update Item';
+                dom.formCancelBtn.classList.remove('hidden');
+                
+                // Show advanced options if they are non-default
+                if (dom.itemImageUrlInput.value || dom.itemDisplayOrderInput.value !== 100) {
+                    dom.advancedOptionsContent.classList.remove('hidden');
+                    const icon = dom.advancedOptionsToggle.querySelector('i');
+                    icon.classList.remove('ph-caret-down');
+                    icon.classList.add('ph-caret-up');
+                }
+                
+                dom.menuItemForm.scrollIntoView({ behavior: 'smooth' });
+            },
+            async handleDelete(id) {
+                const item = state.menu.find(item => item.id === id);
+                if (!item) return;
+
+                const confirmed = await showConfirmModal(
+                    'Delete Item?',
+                    `Are you sure you want to permanently delete "${item.name}"? This cannot be undone.`
+                );
+
+                if (confirmed) {
+                    state.menu = state.menu.filter(item => item.id !== id);
+                    Storage.set(STORAGE_KEYS.MENU, state.menu);
+                    
+                    showToast('Item deleted', 'success');
+                    
+                    this.renderList();
+                    Menu.render(); // Re-render menu page
+                    if (dom.itemIdInput.value === id) {
+                        this.resetForm(); // Reset form if deleted item was being edited
+                    }
+                }
+            },
+            resetForm() {
+                dom.menuItemForm.reset();
+                dom.itemIdInput.value = '';
+                dom.formTitle.textContent = 'Add New Item';
+                dom.formSaveBtnText.textContent = 'Save New Item';
+                dom.formCancelBtn.classList.add('hidden');
+                
+                // Reset toggle label
+                dom.itemIsActiveLabel.textContent = 'Active (On Menu)';
+                
+                // Hide advanced options
+                dom.advancedOptionsContent.classList.add('hidden');
+                const icon = dom.advancedOptionsToggle.querySelector('i');
+                icon.classList.remove('ph-caret-up');
+                icon.classList.add('ph-caret-down');
+            }
+        };
+
+        // --- APP INITIALIZATION ---
+        function initializeApp() {
+            Storage.init();
+            Router.init();
+            Menu.init();
+            Cart.init();
+            Cart.render(); // Initial render for empty cart
+            Payment.init();
+            Reports.init();
+            ManageMenu.init();
+        }
+
+        // Run the app
+        document.addEventListener('DOMContentLoaded', initializeApp);
+        
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
